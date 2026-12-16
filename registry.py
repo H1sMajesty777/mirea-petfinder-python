@@ -42,7 +42,8 @@ def search(data: dict, species: str = "", location: str = "") -> list[dict]:
     )
 
 
-def respond(data: dict, listing_id: int, author_id: int, message: str) -> dict:
+def respond(data: dict, listing_id: int, author_id: int,
+            message: str) -> dict:
     listing = find(data["listings"], listing_id)
     find(data["users"], author_id)
     if listing["status"] != "open":
