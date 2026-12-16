@@ -36,7 +36,8 @@ def search(data: dict, species: str = "", location: str = "") -> list[dict]:
     by_id = {animal["id"]: animal for animal in data["animals"]}
     return sorted(
         (row for row in data["listings"] if row["status"] == "open"
-         and species.casefold() in by_id[row["animal_id"]]["species"].casefold()
+         and species.casefold()
+         in by_id[row["animal_id"]]["species"].casefold()
          and location.casefold() in row["location"].casefold()),
         key=lambda row: row["id"], reverse=True,
     )
