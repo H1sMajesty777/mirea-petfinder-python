@@ -1,4 +1,4 @@
-from math import ceil
+from sys import exit
 
 
 def main():
@@ -9,9 +9,9 @@ def main():
             raise ValueError
     except ValueError:
         print("Введите положительные целые числа.")
-        return
+        exit(1)
 
-    required = ceil(attendees * 1.1)
+    required = attendees + (attendees + 9) // 10
     if capacity >= required:
         print(f"Помещение подходит. Свободных мест: {capacity - required}.")
     else:
