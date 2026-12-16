@@ -67,5 +67,5 @@ class Response(Record):
     message: str
 
     def __str__(self) -> str:
-        heading = f"№{self.id} → №{self.listing.id}"
+        heading = f"№{self.id} к объявлению №{self.listing.id}"
         return f"{heading} | {self.author}: {self.message}"
