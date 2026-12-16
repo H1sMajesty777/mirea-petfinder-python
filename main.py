@@ -36,7 +36,7 @@ def main() -> None:
                     int(input("Автор отклика №: ")), input("Сообщение: "),
                 ))
             elif action == "5":
-                close(int(input("Объявление №: ")),
+                data.close(int(input("Объявление №: ")),
                            int(input("Автор №: ")))
             elif action == "6":
                 for response in data.responses:
