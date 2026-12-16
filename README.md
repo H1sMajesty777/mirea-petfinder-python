@@ -8,3 +8,12 @@
 объектную модель и веб-интерфейс Django.
 
 Окружение: `py -m venv .venv`. Запуск: `./.venv/Scripts/python.exe main.py`.
+
+ПР2: main.py содержит меню, registry.py — функции и коллекции,
+storage.py — чтение и запись JSON. Функции меню: регистрация пользователя,
+публикация, поиск по виду и месту, отклик, список откликов и закрытие
+объявления автором. JSON хранит users, animals, listings и responses.
+Необязательный аргумент main.py задаёт путь к JSON-файлу.
+Зависимости проверок — requirements-dev.txt. Команды:
+python -m pytest -q
+python -m flake8 --exclude=.venv
