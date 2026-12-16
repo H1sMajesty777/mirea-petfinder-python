@@ -1,15 +1,20 @@
-def find(rows: list[dict], item_id: int) -> dict:
+from typing import TypeVar
+
+from models import Animal, Listing, Record, Response, User
+
+
+T = TypeVar("T", bound=Record)
+
+
+def find(rows: list[T], item_id: int) -> T:
     for row in rows:
-        if row["id"] == item_id:
+        if row.id == item_id:
             return row
     raise ValueError(f"Запись №{item_id} не найдена.")
 
 
-def add(rows: list[dict], **fields: str | int) -> dict:
-    item_id = max((row["id"] for row in rows), default=0) + 1
-    row = {"id": item_id, **fields}
-    rows.append(row)
-    return row
+def next_id(rows: list[T]) -> int:
+    return max((row.id for row in rows), default=0) + 1
 
 
 def required(value: str) -> str:
@@ -19,42 +24,47 @@ def required(value: str) -> str:
     return value
 
 
-def publish(data: dict, author_id: int, kind: str, name: str,
-            species: str, description: str, location: str) -> dict:
-    find(data["users"], author_id)
-    if kind not in ("lost", "found"):
-        raise ValueError("Допустимые типы: lost, found.")
-    species, location = required(species), required(location)
-    animal = add(data["animals"], name=name, species=species,
-                 description=description)
-    return add(data["listings"], animal_id=animal["id"],
-               author_id=author_id, kind=kind, location=location,
-               status="open")
+class Registry:
+    def __init__(self) -> None:
+        self.users: list[User] = []
+        self.animals: list[Animal] = []
+        self.listings: list[Listing] = []
+        self.responses: list[Response] = []
 
+    def add_user(self, name: str) -> User:
+        user = User(next_id(self.users), required(name))
+        self.users.append(user)
+        return user
 
-def search(data: dict, species: str = "", location: str = "") -> list[dict]:
-    by_id = {animal["id"]: animal for animal in data["animals"]}
-    return sorted(
-        (row for row in data["listings"] if row["status"] == "open"
-         and species.casefold()
-         in by_id[row["animal_id"]]["species"].casefold()
-         and location.casefold() in row["location"].casefold()),
-        key=lambda row: row["id"], reverse=True,
-    )
+    def publish(self, author_id: int, kind: str, name: str,
+                species: str, description: str, location: str) -> Listing:
+        author = find(self.users, author_id)
+        animal = Animal(next_id(self.animals), name,
+                        required(species), description)
+        listing = Listing(next_id(self.listings), animal, author,
+                          kind, required(location))
+        self.animals.append(animal)
+        self.listings.append(listing)
+        return listing
 
+    def search(self, species: str = "", location: str = "") -> list[Listing]:
+        return sorted(
+            (row for row in self.listings if row.status == "open"
+             and species.casefold() in row.animal.species.casefold()
+             and location.casefold() in row.location.casefold()),
+            key=lambda row: row.id, reverse=True,
+        )
 
-def respond(data: dict, listing_id: int, author_id: int,
-            message: str) -> dict:
-    listing = find(data["listings"], listing_id)
-    find(data["users"], author_id)
-    if listing["status"] != "open":
-        raise ValueError("Объявление закрыто.")
-    return add(data["responses"], listing_id=listing_id,
-               author_id=author_id, message=required(message))
+    def respond(self, listing_id: int, author_id: int,
+                message: str) -> Response:
+        listing = find(self.listings, listing_id)
+        author = find(self.users, author_id)
+        if listing.status != "open":
+            raise ValueError("Объявление закрыто.")
+        response = Response(next_id(self.responses), listing,
+                            author, required(message))
+        self.responses.append(response)
+        return response
 
-
-def close(data: dict, listing_id: int, author_id: int) -> None:
-    listing = find(data["listings"], listing_id)
-    if listing["author_id"] != author_id:
-        raise ValueError("Закрыть объявление может только автор.")
-    listing["status"] = "closed"
+    def close(self, listing_id: int, author_id: int) -> None:
+        find(self.listings, listing_id).close(find(self.users, author_id))
